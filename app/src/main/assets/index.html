@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://tile.openstreetmap.org data:; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Folio</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="leaflet.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="map.js"></script>
+</head>
+<body>
+<main id="files">
+  <header>
+    <button class="logo" id="brand" aria-label="Folio">
+      <svg width="38" height="38" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="12" fill="#5448DF"/>
+        <path fill="#bcb9ff" d="M7 13q0-3 3-3h6l4 4h10q3 0 3 3v10H7Z"/>
+        <path fill="#ffca72" d="M10 16h21v8H10z"/>
+        <path fill="white" d="M7 19h26q2 0 1.5 2l-1.8 7q-.5 2-3 2H10q-3 0-3-3z"/>
+      </svg>
+    </button>
+    <h1>Folio</h1>
+    <button id="search" class="icon" aria-label="Search" data-icon="search"></button>
+    <button id="more" class="icon" aria-label="More options" data-icon="more"></button>
+  </header>
+  <section id="browse">
+    <div id="filter" class="inputbox" hidden>
+      <i data-icon="search"></i><input type="search" placeholder="Search files and folders" id="term" maxlength="200">
+      <button class="icon" id="cancelSearch" aria-label="Close search" data-icon="x"></button>
+    </div>
+    <div id="home">
+      <section id="storage">
+        <div class="device"><i data-icon="phone"></i> Internal storage</div>
+        <div class="space"><strong id="used">…</strong> <span id="capacity"></span></div>
+        <svg class="folderArt" viewBox="0 0 160 128" aria-hidden="true">
+          <g transform="rotate(-10 80 64)">
+            <path fill="#eaa03b" d="M18 36q0-8 8-8h36l10 11h63q8 0 8 9v59H18z"/>
+            <path fill="#ffcb67" d="M13 29q0-9 9-9h39l9 12h61q9 0 9 9v57q0 10-10 10H22q-9 0-9-9z"/>
+            <rect x="25" y="38" width="99" height="55" rx="6" fill="#dcd7ff" transform="rotate(-4 50 90)"/>
+            <rect x="31" y="45" width="101" height="56" rx="5" fill="white"/>
+            <path fill="#ffe5a4" d="M13 99l11-38q2-7 9-7h111q8 0 6 9l-11 38q-2 7-10 7H22q-10 0-9-9z"/>
+            <path fill="#ffd380" d="M13 99l12-35q2-7 9-7h110q8 0 6 7l-11 37q-2 7-10 7H22q-10 0-9-9z"/>
+            <path fill="#fff2cd" d="M36 68h23l-2 6H34z"/>
+          </g>
+        </svg>
+        <div class="track"><div id="meter"></div></div>
+        <div class="stats"><span id="free">Checking space…</span><span id="percent"></span></div>
+      </section>
+      <h2>Categories</h2>
+      <div class="categories">
+        <button data-pick="image/*"><i class="coral" data-icon="image"></i>Images</button>
+        <button data-pick="video/*"><i class="violet" data-icon="video"></i>Videos</button>
+        <button data-pick="audio/*"><i class="mint" data-icon="audio"></i>Audio</button>
+        <button data-pick="application/*"><i class="blue" data-icon="doc"></i>Documents</button>
+      </div>
+    </div>
+    <div id="path" hidden>
+      <button id="up" class="icon" data-icon="back" aria-label="Parent folder"></button>
+      <h2 id="directory"></h2>
+      <button id="sort" class="icon" data-icon="sort" aria-label="Sort files"></button>
+    </div>
+    <section id="shelves">
+      <div class="sectionHead"><h2>Folders</h2><button data-pick="folder" class="link"><i data-icon="plus"></i>Add folder</button></div>
+      <div class="list" id="folders"></div>
+      <div class="sectionHead"><h2>Recent files</h2><button data-pick="*/*" class="link">Open file<i data-icon="arrow"></i></button></div>
+      <div class="list" id="recent"></div>
+    </section>
+    <div class="list" id="results" hidden></div>
+  </section>
+</main>
+<main id="studio" hidden>
+  <header>
+    <button class="icon" id="exit" data-icon="back" aria-label="Back to files"></button>
+    <h1>Mock location</h1>
+    <button class="icon" id="library" data-icon="bookmark" aria-label="Saved locations"></button>
+    <button class="icon" id="setup" data-icon="settings" aria-label="Setup"></button>
+  </header>
+  <section id="canvas">
+    <div id="map"></div>
+    <button id="find" class="floating"><i data-icon="search"></i>Place or coordinates</button>
+    <div id="mapTools">
+      <button class="floating icon" id="fit" data-icon="fit" aria-label="Fit points"></button>
+      <button class="floating icon" id="zoomIn" data-icon="plus" aria-label="Zoom in"></button>
+      <button class="floating icon" id="zoomOut" data-icon="minus" aria-label="Zoom out"></button>
+    </div>
+    <div id="offline" hidden>Map offline · coordinates still work</div>
+  </section>
+  <section id="panel">
+    <div class="row" id="editor">
+      <div id="modes">
+        <button id="pin" class="selected"><i data-icon="pin"></i>Pin</button>
+        <button id="route"><i data-icon="route"></i>Route</button>
+      </div>
+      <button id="undo" class="icon" data-icon="undo" aria-label="Undo"></button>
+      <button id="clear" class="icon" data-icon="trash" aria-label="Clear"></button>
+      <button id="save" class="icon" data-icon="save" aria-label="Save"></button>
+    </div>
+    <div id="details"></div>
+    <div id="options" class="row" hidden>
+      <button id="speed"><i data-icon="speed"></i><span></span><i data-icon="down"></i></button>
+      <button id="loop"><i data-icon="loop"></i>Loop</button>
+    </div>
+    <div id="progress" hidden><div></div></div>
+    <div id="actions" class="row">
+      <button class="primary" id="start">Set location</button>
+      <button class="secondary" id="pause" hidden></button>
+      <button class="danger" id="stop" hidden><i data-icon="stop"></i>Stop</button>
+    </div>
+  </section>
+</main>
+<div id="overlay" hidden>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="row"><h2 id="sheetTitle"></h2><button class="icon" id="dismiss" data-icon="x" aria-label="Close"></button></div>
+    <div id="content"></div>
+  </section>
+</div>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>
