@@ -48,6 +48,8 @@ Use JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` o
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
+The tests cover geographic interpolation and use Robolectric with a recording location manager to check playback and permission changes on Android 11 and Android 15. The first run downloads the corresponding Android runtime jars.
+
 The installable debug build is in `app/build/outputs/apk/debug/app-debug.apk`. Use `./gradlew assembleRelease` and sign the unsigned APK with your own Android keystore for distribution. Android requires the same signing key to install an update over an existing build.
 
 ### Android provider test
