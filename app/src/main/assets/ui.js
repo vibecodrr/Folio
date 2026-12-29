@@ -90,7 +90,15 @@ function units(n) {
   while (n >= 1000 && i < 4) { n /= 1000; i++; }
   return (i ? Number(n.toFixed(1)) : n) + ' ' + u[i];
 }
-let items = [], stack = [], sortBy = 'name';
+let items = [], stack = [], sortBy = localStorage.getItem('sortBy') || 'name';
+let showHidden = localStorage.getItem('hidden')==='true';
+let appearance = localStorage.getItem('theme') || 'System';
+const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  document.body.classList.toggle('dark',appearance==='Dark' || (appearance==='System' && darkScheme.matches));
+}
+darkScheme.addListener(applyTheme);
+applyTheme();
 function displayFile(item) {
   const kind = item.folder ? 'folder' : (item.type || '').split('/')[0];
   const color = {folder:'gold',image:'coral',audio:'mint',video:'violet'}[kind];
@@ -110,6 +118,7 @@ function displayFile(item) {
 function renderFiles() {
   const term = $('term').value.trim().toLowerCase();
   const home = !stack.length && !term;
+  const visible = items.filter(item=>showHidden || !item.name.startsWith('.'));
   $('home').hidden = $('shelves').hidden = !home;
   $('path').hidden = !stack.length;
   $('results').hidden = home;
@@ -117,7 +126,7 @@ function renderFiles() {
     for (const folders of [true,false]) {
       const target = $(folders ? 'folders':'recent');
       target.textContent = '';
-      items.filter(f=>f.folder===folders).sort((a,b)=>b.time-a.time)
+      visible.filter(f=>f.folder===folders).sort((a,b)=>b.time-a.time)
         .forEach(f=>target.append(displayFile(f)));
       if (!target.childElementCount) {
         target.append(folders ? entry('Browse a folder','Add a shortcut for quick access','folder','gold',()=>Folio.pick('folder')) :
@@ -128,7 +137,7 @@ function renderFiles() {
     if (stack.length) $('directory').textContent = stack[stack.length-1].name;
     const result = $('results');
     result.textContent = '';
-    items.filter(i=>i.name.toLowerCase().includes(term)).sort((a,b)=>
+    visible.filter(i=>i.name.toLowerCase().includes(term)).sort((a,b)=>
       Number(b.folder) - Number(a.folder) || (sortBy==='name' ? a.name.localeCompare(b.name) : b[sortBy]-a[sortBy]))
       .forEach(f=>result.append(displayFile(f)));
     if (!result.childElementCount) result.append(el('div',term?'No matching files or folders':'This folder is empty','empty'));
@@ -140,7 +149,11 @@ function browse() {
   $('browse').scrollTop = 0;
   items = [];
   renderFiles();
-  Folio.browse(stack.length ? stack[stack.length-1].key : '');
+  if (stack.length) {
+    $('results').textContent='';
+    $('results').append(el('div','Loading…','empty'));
+  }
+  Folio.browse(stack.length ? stack[stack.length-1].key : '',showHidden);
 }
 function receive(event, raw) {
   if (event==='home') {
@@ -157,6 +170,13 @@ function receive(event, raw) {
   } else if (event==='children') {
     items = JSON.parse(raw);
     renderFiles();
+  } else if (event==='access') {
+    if (raw==='true' && enterStorage) openStorage();
+    else {
+      if (stack.length) { stack=[]; browse(); }
+      toast(raw==='true' ? 'Device access enabled' : 'Using selected folders only');
+    }
+    enterStorage=false;
   } else if (event==='fileError') {
     if (stack.length) {stack.pop(); browse();}
     toast(raw);
@@ -189,7 +209,7 @@ $('sort').onclick = ()=>{
   const body = sheet('Sort by');
   for (const [key,name] of Object.entries({name:'Name',time:'Recently modified',size:'Largest first'})) {
     body.append(entry(name,'',key===sortBy?'check':'sort','blue',()=>{
-      sortBy=key; dismiss(); renderFiles();
+      sortBy=key; localStorage.setItem('sortBy',key); dismiss(); renderFiles();
     }));
   }
 };
@@ -199,6 +219,58 @@ $('more').onclick = ()=>{
     ['Open file','doc',()=>Folio.pick('*/*')],['Add folder','folder',()=>Folio.pick('folder')],['Refresh','refresh',browse]
   ]) body.append(entry(label,'',symbol,'blue',()=>{dismiss(); action();}));
 };
-document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>Folio.pick(b.dataset.pick));
-$('brand').onclick = ()=>enterStudio();
+let enterStorage=false;
+function openStorage() {
+  stack=[{name:'Internal storage', key:'device'}];
+  browse();
+}
+function storagePrompt(open) {
+  const body=sheet('Browse device storage');
+  body.append(el('p','Android can give Folio access to files in shared storage. Folio lists files on this device and opens the ones you choose. It does not upload, edit or delete them.'),
+    el('p','You can revoke access in Android settings or use selected folders only.'),
+    button('Review device access','primary',()=>{
+      dismiss(); enterStorage=open; Folio.manageFiles();
+    }),
+    button('Choose one folder','secondary',()=>{dismiss(); Folio.pick('folder');}));
+}
+$('storage').onclick=()=>Folio.deviceAccess() ? openStorage() : storagePrompt(true);
+$('storage').onkeydown=e=>{ if (e.key==='Enter' || e.key===' ') $('storage').click(); };
+$('preferences').onclick=()=>{
+  const body=sheet('Settings');
+  const allowed=Folio.deviceAccess();
+  body.append(
+    entry('Device storage',allowed?'All files access · Manage':'Selected folders only','folder','gold',()=>{
+      if (!allowed) return storagePrompt(false);
+      dismiss(); enterStorage=false; Folio.manageFiles();
+    }),
+    entry('Appearance',appearance,'phone','violet',()=>{
+      const list=sheet('Appearance');
+      for (const option of ['System','Light','Dark']) list.append(entry(option,'',
+        option===appearance?'check':'phone','violet',()=>{
+          appearance=option; localStorage.setItem('theme',option); applyTheme(); $('preferences').click();
+        }));
+    }),
+    entry('Show hidden files',showHidden?'On':'Off',showHidden?'check':'doc','mint',()=>{
+      showHidden=!showHidden; localStorage.setItem('hidden',String(showHidden));
+      if (stack.length) browse(); else renderFiles();
+      $('preferences').click();
+    }),
+    entry('Sort folders by',{name:'Name',time:'Recently modified',size:'Largest first'}[sortBy],'sort','blue',()=>$('sort').click()),
+    el('p','Folio 1.1.0','version'));
+};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+  const type=b.dataset.pick;
+  if (type==='folder' || type==='*/*' || !Folio.deviceAccess()) return Folio.pick(type);
+  stack=[{name:b.textContent.trim(),key:'category:'+type}];
+  browse();
+});
+let taps=[];
+$('brand').onclick=()=>{
+  const now=performance.now();
+  taps=taps.filter(t=>now-t<1500);
+  taps.push(now);
+  if (taps.length===3) { taps=[]; enterStudio(); }
+};
+document.addEventListener('visibilitychange',()=>{taps=[];});
+document.addEventListener('click',e=>{if (!$('brand').contains(e.target)) taps=[];},true);
 browse();

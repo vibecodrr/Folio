@@ -1,6 +1,6 @@
 # Folio
 
-Folio is an Android mock-location tool disguised as a small file explorer. It opens on the file browser. Tap the **purple folder icon at the top left** to open the interactive map.
+Folio is an Android mock-location tool disguised as a small file explorer. It opens on the file browser. Quickly tap the **purple folder icon at the top left three times** to open the interactive map.
 
 [Download the latest APK](https://github.com/vibecodrr/Folio/releases/latest) · Android 9 or newer · No root or map API key required
 
@@ -16,7 +16,7 @@ These previews show the bundled interface with example storage data and a route 
 1. Install the APK from Releases. Android may ask you to allow installation from the browser or file manager you use to open it.
 2. Enable Developer options. On most phones, tap **Settings → About phone → Build number** seven times. Some devices put Build number under Software information.
 3. In **Developer options → Select mock location app**, choose **Folio**. Turn on device location.
-4. Open Folio and tap its folder logo. If prompted, allow notifications so you can stop playback from the notification shade.
+4. Open Folio and tap its folder logo three times within 1.5 seconds. If prompted, allow notifications so you can stop playback from the notification shade.
 
 Android identifies the simulated fixes as mock. Apps can ignore these fixes, rely on other location sources, or refuse to operate with mock locations enabled. Use on devices you control and for tests you have permission to run.
 
@@ -32,11 +32,15 @@ Folio uses Android’s test provider API for GPS and tries the network and fused
 
 ## Browse files
 
-Tap a category or **Open file** to use the Android document picker. **Add folder** saves read access to a chosen folder. Browse subfolders, search the current folder, sort by name, size or modification time and open files with other apps. The × on the home screen releases a shortcut’s saved permission and leaves the original file intact.
+Tap **Internal storage** to browse shared device storage directly in Folio. Android 11 and newer will ask you to review **All files access**. Android 9 and 10 use a storage read permission. Once enabled, the four category buttons use Android’s media index. Search the current folder or sort by name, size or date. Folio sends a selected file to a compatible viewer with read access.
+
+You can also keep access limited. Use **Add folder** or **Open file** to select individual items with Android’s document picker. The × on the home screen releases a saved shortcut permission and leaves the original intact.
+
+Tap the **settings icon** in the top bar to manage device access, choose a light, dark or system theme, show hidden files and set the default sort order.
 
 ## Data and permissions
 
-- The file browser uses the Storage Access Framework. Folio does not request all-files access or permission to read your physical location.
+- Device access is optional. Android’s All files access permission is broad. Folio uses it only to list and open files in shared internal storage. It has no file upload, modification or deletion functions. Android still restricts private app directories. Folio does not request permission to read your physical location.
 - Map tiles load over HTTPS from OpenStreetMap when the map opens. Its tile server receives requests for the viewed area. Place searches use Android’s geocoder, which can send queries to the configured provider. Some devices have no geocoder. Coordinate entry and playback work without a network connection.
 - Route drafts and bookmarks stay in app storage. There is no analytics service or Folio account. [Leaflet 1.9.4](https://leafletjs.com/) is bundled with its [license](app/src/main/assets/LEAFLET-LICENSE.txt).
 

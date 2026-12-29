@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folio — File explorer and mock locations for Android</title>
+  <meta name="description" content="Browse Android files, drop a GPS pin and play custom mock-location routes. Download Folio for Android 9 and up.">
+  <meta name="theme-color" content="#f8f9fd">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2.5 7q0-2 2-2H9l2.5 3h8q2 0 2 2v8q0 2-2 2h-15q-2 0-2-2zM3 10.5h18"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S4 15 4 10a8 8 0 1 1 16 0c0 5-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/><circle cx="5.5" cy="6" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></symbol>
+</svg>
+<div class="intro">
+<header class="wrap">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="39" height="39">Folio</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#setup">Setup</a>
+    <a href="#faq">FAQ</a>
+    <a class="repo" href="https://github.com/vibecodrr/Folio">GitHub <svg><use href="#external"/></svg></a>
+  </nav>
+</header>
+<main class="hero wrap">
+  <div class="copy">
+    <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3 3 5m9-5-3 5"/><path d="M2 18a10 10 0 0 1 20 0Z" fill="currentColor"/><path d="M7 14h.01M17 14h.01" stroke="white" stroke-width="2.5"/></svg>Android 9+</div>
+    <h1>Files up front.<br><span>Routes inside.</span></h1>
+    <p>Folio is a file explorer with a built-in mock location map. Tap the folder logo three times to drop a pin or play a custom route.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/vibecodrr/Folio/raw/refs/heads/downloads/Folio-1.1.0.apk"><svg><use href="#download"/></svg>Download APK</a>
+      <a class="btn" href="#setup">Setup guide <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="meta"><a href="https://github.com/vibecodrr/Folio/releases/tag/v1.1.0">Version 1.1.0</a><span>Free</span><span>No root required</span></div>
+  </div>
+  <div class="demo">
+    <div class="stage" data-front="route">
+      <div class="wash"></div>
+      <svg class="trail" viewBox="0 0 650 670" fill="none" aria-hidden="true">
+        <path d="M44 487C-56 424 27 385 93 386S403 234 388 156C364 25 528 -7 573 75" stroke="#9185ee" stroke-width="3" stroke-dasharray="7 10" stroke-linecap="round"/>
+        <circle cx="44" cy="487" r="11" fill="#5145db" stroke="white" stroke-width="5"/>
+        <g transform="translate(571 75) rotate(12)"><path d="M0 0S-26-24-26-39a26 26 0 0 1 52 0C26-24 0 0 0 0" fill="#584bee" stroke="white" stroke-width="4"/><circle cx="0" cy="-39" r="9" fill="#fff"/></g>
+      </svg>
+      <button class="phone files" data-screen="files" aria-label="Show file explorer preview"><img src="files.png" alt="Folio storage and file categories" width="390" height="793"></button>
+      <button class="phone route" data-screen="route" aria-label="Show route planner preview"><img src="route.png" alt="A four-point loop through London on the map" width="390" height="793"></button>
+    </div>
+    <div class="selector" role="group" aria-label="Preview a screen">
+      <button data-screen="files"><svg><use href="#folder"/></svg>Files</button>
+      <button data-screen="route" aria-pressed="true"><svg><use href="#route"/></svg>Route</button>
+    </div>
+  </div>
+</main>
+</div>
+<section class="wrap features" id="features" aria-label="Features">
+  <article><div class="tile amber"><svg><use href="#folder"/></svg></div><h2>Browse your files</h2><p>Open a favorite folder or browse shared storage. Pick a theme, sort by size and choose whether to show hidden files.</p></article>
+  <article><div class="tile lilac"><svg><use href="#pin"/></svg></div><h2>Hold a location</h2><p>Search for a place, tap the map or enter coordinates. Save pins on your phone to reuse them later.</p></article>
+  <article><div class="tile green"><svg><use href="#route"/></svg></div><h2>Play a route</h2><p>Connect up to 500 points. Choose your speed, pause along the way or loop back to the start.</p></article>
+</section>
+<section class="block" id="setup">
+  <div class="wrap split">
+    <div><div class="kicker">Setup guide</div><h2 class="title">Get started<br>on Android.</h2></div>
+    <ol>
+      <li><h3>Install Folio</h3><p><a href="https://github.com/vibecodrr/Folio/raw/refs/heads/downloads/Folio-1.1.0.apk">Download the APK</a> and open it on your phone. If Android asks, allow this install from your browser or file manager.</p></li>
+      <li><h3>Enable mock locations</h3><p>In Settings, tap <b>About phone → Build number</b> seven times. In <b>Developer options → Select mock location app</b>, choose Folio. Turn on device location.</p></li>
+      <li><h3>Tap the folder logo three times</h3><p>Open Folio and quickly tap the purple icon at the top left three times. Choose <b>Pin</b> or <b>Route</b>. Add points, start playback and use <b>Stop</b> to end it.</p></li>
+    </ol>
+  </div>
+</section>
+<section id="faq" class="wrap split">
+  <div><div class="kicker">FAQ</div><h2 class="title">Good to know.</h2></div>
+  <div class="answers">
+    <details><summary>Does Folio need access to all my files?</summary><p>No. Add individual folders with Android’s picker, or enable shared storage browsing in Folio’s settings. You can revoke access at any time. Folio does not upload your files.</p></details>
+    <details><summary>Will every app use the mock location?</summary><p>Android marks simulated locations as mock. Some apps ignore these positions or use other location sources. Use Folio for tests on devices you control.</p></details>
+    <details><summary>Do routes follow roads?</summary><p>Folio connects points directly. Place a point at each turn to follow streets. The final position stays active until you press Stop in Folio or its notification.</p></details>
+    <details><summary>Can I use Folio offline?</summary><p>File browsing, coordinate entry and saved routes work offline. Map tiles come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Place searches use your device’s geocoder and may need an internet connection.</p></details>
+  </div>
+</section>
+<footer class="wrap"><a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Folio</a><a href="https://github.com/vibecodrr/Folio/releases">Releases</a><a href="https://github.com/vibecodrr/Folio">Source code <svg><use href="#external"/></svg></a></footer>
+</body>
+</html>

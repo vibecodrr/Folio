@@ -119,3 +119,13 @@ h2{font-size:19px;letter-spacing:-.48px}
   #actions button:not([hidden])+button,#options button+button,#content .row button+button{margin-left:8px}
   #mapTools button{margin-top:6px}
 }
+#storage,.logo{touch-action:manipulation;cursor:pointer}
+.device>i:last-child{margin-left:4px}
+#content .version{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
+.dark{--ink:#f1f1ff;--muted:#b5bed4;--primary:#afa7ff;--pale:#383454;--line:#35364a;--bg:#151624;color-scheme:dark}
+.dark .list,.dark .categories,.dark .inputbox,.dark #sheet,.dark #studio,.dark #panel,.dark .floating,.dark #modes .selected{background:#222437}
+.dark .inputbox{border-color:#454960}
+.dark #details strong,.dark #find,.dark #details,.dark #content p{color:var(--ink)}
+.dark .primary,.dark .point,.dark #progress>div{background:#6358e6}
+.dark .primary:disabled,.dark #modes{background:#34354a;color:var(--muted)}
+.dark .leaflet-control-attribution{color:#283346}

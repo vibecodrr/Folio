@@ -20,18 +20,20 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class MainActivity extends Activity {
-    private static final int TREE = 10, FILE = 11, NOTIFICATIONS = 12;
+    private static final int TREE = 10, FILE = 11, NOTIFICATIONS = 12, STORAGE = 13;
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService geocoding = Executors.newSingleThreadExecutor();
     private WebView web;
     private Files files;
+    private Storage storage;
     private String requestedPlan;
 
     @Override @SuppressLint("SetJavaScriptEnabled")
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         files = new Files(this);
+        storage = new Storage(this);
         web = new WebView(this);
         FrameLayout frame = new FrameLayout(this);
         frame.addView(web);
@@ -50,7 +52,7 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setGeolocationEnabled(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " Folio/1.0 (+https://github.com/vibecodrr/Folio)");
+        settings.setUserAgentString(settings.getUserAgentString() + " Folio/1.1 (+https://github.com/vibecodrr/Folio)");
         web.setWebViewClient(new AssetClient());
         web.addJavascriptInterface(new Bridge(), "Folio");
         web.loadUrl(ORIGIN + "index.html");
@@ -106,6 +108,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
+        if (request == STORAGE) {
+            emit("access",storage.allowed());
+            return;
+        }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (!"content".equals(uri.getScheme())) return;
@@ -137,14 +143,40 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request,permissions,results);
         if (request == NOTIFICATIONS) startPlayback();
+        if (request == STORAGE) emit("access",storage.allowed());
     }
 
     private final class Bridge {
-        @JavascriptInterface public void browse(String key) {
+        @JavascriptInterface public boolean deviceAccess() { return storage.allowed(); }
+
+        @JavascriptInterface public void manageFiles() {
+            runOnUiThread(() -> {
+                Uri app = Uri.parse("package:" + getPackageName());
+                try {
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, app), STORAGE);
+                    } else if (storage.allowed()) {
+                        startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app), STORAGE);
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, STORAGE);
+                    }
+                } catch (ActivityNotFoundException e) {
+                    launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
+                }
+            });
+        }
+
+        @JavascriptInterface public void browse(String key, boolean hidden) {
             io.execute(() -> {
                 try {
-                    if (key.isEmpty()) emit("home",files.home());
-                    else emit("children",files.children(key));
+                    if (key.isEmpty()) {
+                        storage.reset();
+                        emit("home",files.home());
+                    } else if (storage.handles(key)) {
+                        emit("children",storage.list(key));
+                    } else if (key.startsWith("category:")) {
+                        emit("children",storage.category(key.substring(9),hidden));
+                    } else emit("children",files.children(key));
                 } catch (Exception e) { emit("fileError","Folder unavailable. Try adding it again."); }
             });
         }
@@ -152,9 +184,9 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void openFile(String key) {
             io.execute(() -> {
                 try {
-                    Uri uri = files.uri(key);
+                    Uri uri = storage.handles(key) ? storage.share(key) : files.uri(key);
                     viewFile(uri, getContentResolver().getType(uri));
-                } catch (RuntimeException e) { emit("message","File unavailable."); }
+                } catch (RuntimeException | IOException e) { emit("message","File unavailable."); }
             });
         }
 
